@@ -1,0 +1,239 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CMPS 260: Module 4 Programming Project</title>
+<style>* { font-family: monospace; }</style>
+<script>
+
+// NOTE: You must implement the data structures using the prototype approach.
+
+//---------//
+// Project //
+//---------//
+console.log("Project");
+
+//---------------------------------//
+// 1. Implement Set using Prototype
+//---------------------------------//
+
+function Set() {
+  this.items = {};
+}
+
+Set.prototype.add = function(value) {
+  if (!this.has(value)) {
+    this.items[value] = value;
+    return true;
+  }
+  return false;
+};
+
+Set.prototype.delete = function(value) {
+  if (this.has(value)) {
+    delete this.items[value];
+    return true;
+  }
+  return false;
+};
+
+Set.prototype.has = function(value) {
+  return this.items.hasOwnProperty(value);
+};
+
+Set.prototype.clear = function() {
+  this.items = {};
+};
+
+Set.prototype.size = function() {
+  return Object.keys(this.items).length;
+};
+
+Set.prototype.values = function() {
+  return Object.keys(this.items);
+};
+
+// --- Set operations ---
+
+Set.prototype.union = function(otherSet) {
+  var unionSet = new Set();
+  this.values().forEach(v => unionSet.add(v));
+  otherSet.values().forEach(v => unionSet.add(v));
+  return unionSet;
+};
+
+Set.prototype.intersection = function(otherSet) {
+  var inter = new Set();
+  this.values().forEach(v => {
+    if (otherSet.has(v)) inter.add(v);
+  });
+  return inter;
+};
+
+Set.prototype.difference = function(otherSet) {
+  var diff = new Set();
+  this.values().forEach(v => {
+    if (!otherSet.has(v)) diff.add(v);
+  });
+  return diff;
+};
+
+Set.prototype.subset = function(otherSet) {
+  return this.values().every(v => otherSet.has(v));
+};
+
+//-----------------------------------------------//
+// Attendance Example (Steps 2, 3, 4, and 5)
+//-----------------------------------------------//
+
+// All students
+var allStudents = new Set();
+["Mary","Joe","Tim","Rosalee","Vincent","Caroline"].forEach(s => allStudents.add(s));
+
+// Class sets
+var class1 = new Set();
+["Rosalee","Joe","Mary","Tim"].forEach(s => class1.add(s));
+
+var class2 = new Set();
+["Mary","Tim","Vincent","Rosalee","Caroline"].forEach(s => class2.add(s));
+
+var class3 = new Set();
+["Caroline","Tim","Vincent","Rosalee","Joe"].forEach(s => class3.add(s));
+
+// Step 3: Attended at least one class → union of all classes
+var atLeastOne = class1.union(class2).union(class3);
+
+// Step 4: Attended ALL classes → intersection
+var allClasses = class1.intersection(class2).intersection(class3);
+
+// Step 5: Subset checks
+console.log("At least one is subset of all students?", atLeastOne.subset(allStudents));
+console.log("All classes subset of all students?", allClasses.subset(allStudents));
+
+console.log("Students who attended at least one class:", atLeastOne.values());
+console.log("Students who attended all classes:", allClasses.values());
+
+//-------------------------------------------//
+// 6. Dictionary implemented using prototype
+//-------------------------------------------//
+
+function Dictionary() {
+  this.items = {};
+}
+
+Dictionary.prototype.set = function(key, value) {
+  this.items[key] = value;
+};
+
+Dictionary.prototype.has = function(key) {
+  return this.items.hasOwnProperty(key);
+};
+
+Dictionary.prototype.get = function(key) {
+  return this.items[key];
+};
+
+Dictionary.prototype.delete = function(key) {
+  if (this.has(key)) {
+    delete this.items[key];
+    return true;
+  }
+  return false;
+};
+
+Dictionary.prototype.keys = function() {
+  return Object.keys(this.items);
+};
+
+Dictionary.prototype.values = function() {
+  return Object.keys(this.items).map(k => this.items[k]);
+};
+
+Dictionary.prototype.size = function() {
+  return Object.keys(this.items).length;
+};
+
+Dictionary.prototype.clear = function() {
+  this.items = {};
+};
+
+Dictionary.prototype.print = function() {
+  console.log("Dictionary contents:");
+  console.log(this.items);
+};
+
+//---------------------------------------------------------//
+// 7. Add merge(dict): copies all key-value pairs from dict
+//---------------------------------------------------------//
+
+Dictionary.prototype.merge = function(dict) {
+  var keys = dict.keys();
+  for (var i = 0; i < keys.length; i++) {
+    this.set(keys[i], dict.get(keys[i]));  // overwrite allowed
+  }
+};
+
+//--------------------------------------------//
+// Test merge()
+//--------------------------------------------//
+
+var dict1 = new Dictionary();
+dict1.set("key1", "val1");
+dict1.set("key2", "val2");
+dict1.set("key3", "val3");
+
+var dict2 = new Dictionary();
+dict2.set("key3", "val3b");
+dict2.set("key4", "val4");
+
+dict1.merge(dict2);
+dict1.print();
+// Expected:
+// key1 → val1
+// key2 → val2
+// key3 → val3b   (overwritten)
+// key4 → val4
+
+//--------------------------------------------------//
+// 8. Hashtable using prototype (starter provided)
+//--------------------------------------------------//
+
+function HashTable() {
+  this.table = [];
+}
+
+HashTable.prototype.hash = function(key) {
+  var hash = 0;
+  for (var i = 0; i < key.length; i++) {
+    hash += key.charCodeAt(i);
+  }
+  return hash % 37;
+};
+
+HashTable.prototype.put = function(key, value) {
+  var pos = this.hash(key);
+  this.table[pos] = value;
+};
+
+HashTable.prototype.get = function(key) {
+  return this.table[this.hash(key)];
+};
+
+HashTable.prototype.remove = function(key) {
+  this.table[this.hash(key)] = undefined;
+};
+
+HashTable.prototype.print = function() {
+  for (var i = 0; i < this.table.length; i++) {
+    if (this.table[i] !== undefined) {
+      console.log(i + ": " + this.table[i]);
+    }
+  }
+};
+
+</script>
+</head>
+<body>
+  See console!
+</body>
+</html>
